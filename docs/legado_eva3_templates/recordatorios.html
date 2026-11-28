@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-pro p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-eyedropper text-warning me-2"></i><span id="tituloFormRec">Programar Vacuna o Control</span></h6>
+            <form id="formRecordatorio">
+                <div class="mb-2"><label class="small fw-semibold">Paciente (Mascota)</label><select class="form-select" id="rec_mascota" required></select></div>
+                <div class="mb-2">
+                    <label class="small fw-semibold">Categoría Preventiva</label>
+                    <select class="form-select" id="rec_tipo">
+                        <option value="VACUNA">Vacunación</option>
+                        <option value="DESPARASITACION">Desparasitación</option>
+                        <option value="CONTROL">Control Médico Periódico</option>
+                    </select>
+                </div>
+                <div class="mb-2"><label class="small fw-semibold">Vacuna o Control</label><input type="text" class="form-control" id="rec_descripcion" required></div>
+                <div class="mb-3"><label class="small fw-semibold">Fecha Programada</label><input type="date" class="form-control" id="rec_fecha" required></div>
+                <button type="submit" id="btnRec" class="btn btn-warning w-100 fw-bold">Programar Recordatorio</button>
+                <button type="button" id="btnCancelarRec" class="btn btn-outline-secondary w-100 mt-2 d-none" onclick="cancelarEdicionRec()">Cancelar edición</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card card-pro p-4">
+            <h6 class="fw-bold mb-3">Semáforo de Esquemas de Vacunación y Seguimiento</h6>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Fecha Límite</th><th>Semáforo</th><th>Mascota / Tutor</th><th>Prestación Preventiva</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                    </thead>
+                    <tbody id="tablaRecordatorios"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const fechaInput = document.getElementById('rec_fecha');
+        if (fechaInput) {
+            const hoy = new Date();
+            const anio = hoy.getFullYear();
+            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dia = String(hoy.getDate()).padStart(2, '0');
+            const fechaHoyStr = `${anio}-${mes}-${dia}`;
+            
+            // Establece el mínimo como hoy para bloquear solo el pasado, permitiendo el futuro
+            fechaInput.min = fechaHoyStr;
+            fechaInput.value = fechaHoyStr;
+        }
+        cargarRecordatorios();
+    });
+    let recs = [];
+    let editandoRecId = null;
+
+    async function cargarRecordatorios() {
+        const [recordatorios, mascotas] = await Promise.all([apiFetch('/api/recordatorios/'), apiFetch('/api/mascotas/')]);
+        recs = recordatorios;
+        document.getElementById('rec_mascota').innerHTML = mascotas.map(m => `<option value="${m.id}">${m.nombre} (Tutor: ${m.tutor_nombre})</option>`).join('');
+
+        const colores = { 'ATRASADO': 'danger', 'PROXIMO': 'warning text-dark', 'AL_DIA': 'info text-dark', 'COMPLETADO': 'success' };
+        document.getElementById('tablaRecordatorios').innerHTML = recordatorios.map(r => `
+            <tr>
+                <td class="fw-bold">${formatearFecha(r.fecha_programada)}</td>
+                <td><span class="badge bg-${colores[r.nivel_alerta]}">${r.nivel_alerta}</span></td>
+                <td><strong>${r.mascota_nombre}</strong><br><small class="text-muted">${r.tutor_nombre} (${r.tutor_telefono})</small></td>
+                <td><span class="badge bg-secondary">${r.tipo_display}</span> ${r.descripcion}</td>
+                <td><span class="badge bg-dark">${r.estado}</span></td>
+                <td class="text-end">
+                    <div class="d-flex align-items-center justify-content-end gap-1">
+                        ${r.estado !== 'REALIZADO' ? `
+                        <button class="btn btn-sm btn-info text-white" onclick="estadoRec(${r.id}, 'NOTIFICADO')" title="Marcar Notificado"><i class="bi bi-envelope-check"></i></button>
+                        <button class="btn btn-sm btn-success" onclick="estadoRec(${r.id}, 'REALIZADO')" title="Marcar Realizado"><i class="bi bi-check2-circle"></i></button>
+                        ` : ''}
+                        <button class="btn btn-sm btn-outline-primary" onclick="editarRec(${r.id})" title="Editar"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarRec(${r.id})" title="Eliminar"><i class="bi bi-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('formRecordatorio').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fechaSeleccionada = document.getElementById('rec_fecha').value;
+
+        try {
+            if (editandoRecId) {
+                await apiFetch(`/api/recordatorios/${editandoRecId}/`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        mascota: document.getElementById('rec_mascota').value,
+                        tipo: document.getElementById('rec_tipo').value,
+                        descripcion: document.getElementById('rec_descripcion').value,
+                        fecha_programada: fechaSeleccionada
+                    })
+                });
+                cancelarEdicionRec();
+                mostrarAlerta('Recordatorio actualizado.');
+                cargarRecordatorios();
+                return;
+            }
+            await apiFetch('/api/recordatorios/', {
+                method: 'POST',
+                body: JSON.stringify({
+                    mascota: document.getElementById('rec_mascota').value,
+                    tipo: document.getElementById('rec_tipo').value,
+                    descripcion: document.getElementById('rec_descripcion').value,
+                    fecha_programada: fechaSeleccionada,
+                    estado: 'PENDIENTE'
+                })
+            });
+            e.target.reset();
+            const hoy = new Date();
+            const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+            document.getElementById('rec_fecha').value = hoyStr;
+            mostrarAlerta('Recordatorio programado.');
+            cargarRecordatorios();
+        } catch (err) { mostrarAlerta(err.message, 'danger'); }
+    });
+
+    function hoyISO() {
+        const h = new Date();
+        return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+    }
+
+    function editarRec(id) {
+        const r = recs.find(x => x.id === id);
+        if (!r) return;
+        editandoRecId = id;
+        document.getElementById('rec_mascota').value = r.mascota;
+        document.getElementById('rec_tipo').value = r.tipo;
+        document.getElementById('rec_descripcion').value = r.descripcion;
+        const f = document.getElementById('rec_fecha');
+        f.removeAttribute('min');   // al editar se permite conservar una fecha ya vencida
+        f.value = r.fecha_programada;
+        document.getElementById('tituloFormRec').innerText = 'Editando Recordatorio';
+        document.getElementById('btnRec').innerText = 'Guardar Cambios';
+        document.getElementById('btnCancelarRec').classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelarEdicionRec() {
+        editandoRecId = null;
+        document.getElementById('formRecordatorio').reset();
+        const f = document.getElementById('rec_fecha');
+        f.min = hoyISO();
+        f.value = hoyISO();
+        document.getElementById('tituloFormRec').innerText = 'Programar Vacuna o Control';
+        document.getElementById('btnRec').innerText = 'Programar Recordatorio';
+        document.getElementById('btnCancelarRec').classList.add('d-none');
+    }
+
+    async function estadoRec(id, estado) {
+        await apiFetch(`/api/recordatorios/${id}/`, { method: 'PATCH', body: JSON.stringify({ estado }) });
+        mostrarAlerta('Estado actualizado.');
+        cargarRecordatorios();
+    }
+
+    async function eliminarRec(id) {
+        if (!confirm('¿Confirmas la eliminación de este recordatorio?')) return;
+        await apiFetch(`/api/recordatorios/${id}/`, { method: 'DELETE' });
+        mostrarAlerta('Recordatorio eliminado.', 'warning');
+        cargarRecordatorios();
+    }
+</script>
+{% endblock %}

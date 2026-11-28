@@ -1,0 +1,23 @@
+{
+  "name": "petcare-frontend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Frontend React + Tailwind de PetCare (EC2 frontend). Consume la API Django vía API Gateway con JWT.",
+  "scripts": {
+    "build:js": "esbuild src/main.jsx --bundle --minify --sourcemap=external --target=es2020 --jsx=automatic --loader:.js=jsx --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/assets/app.js",
+    "build:css": "tailwindcss -i src/index.css -o dist/assets/app.css --minify",
+    "build:html": "node scripts/copiar-public.mjs",
+    "build": "npm run build:html && npm run build:js && npm run build:css",
+    "dev": "esbuild src/main.jsx --bundle --jsx=automatic --loader:.js=jsx --outfile=dist/assets/app.js --servedir=dist --serve=5173"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-icons": "^5.4.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

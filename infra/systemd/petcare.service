@@ -1,0 +1,23 @@
+# /etc/systemd/system/petcare.service  (EC2 BACKEND)
+[Unit]
+Description=PetCare Django API (gunicorn)
+After=network.target
+
+[Service]
+User=petcare
+Group=petcare
+WorkingDirectory=/srv/petcare/backend
+# Variables sensibles fuera del repositorio, archivo con permisos 600
+EnvironmentFile=/etc/petcare/petcare.env
+ExecStart=/srv/petcare/venv/bin/gunicorn config.wsgi:application \
+    --bind 127.0.0.1:8000 --workers 3 --timeout 30 \
+    --access-logfile - --error-logfile -
+# Los logs (stdout) se guardan en un archivo que lee el agente de CloudWatch
+StandardOutput=append:/var/log/petcare/app.log
+StandardError=append:/var/log/petcare/app.log
+Restart=always
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

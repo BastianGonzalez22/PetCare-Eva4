@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" width="1400" height="800" font-family="Inter, Segoe UI, Arial, sans-serif">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker></defs>
+<rect width="1400" height="800" fill="#f8fafc"/>
+<text x="700" y="42" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">PetCare · Arquitectura del sistema backend en AWS (Evaluación 4)</text>
+<text x="700" y="66" text-anchor="middle" font-size="13" fill="#475569">Django REST Framework + JWT · React/Tailwind · RDS PostgreSQL · S3 · API Gateway con rate limit · CloudWatch/SNS · respaldos</text>
+<rect x="175" y="88" width="905" height="652" rx="18" fill="#ffffff" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="195" y="112" font-size="14" font-weight="700" fill="#b45309">AWS Cloud · us-east-1 (VPC por defecto)</text>
+<rect x="195" y="125" width="270" height="390" rx="14" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="209" y="147" font-size="13" font-weight="700" fill="#334155">AWS Compute / Edge</text>
+<rect x="485" y="125" width="275" height="390" rx="14" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="499" y="147" font-size="13" font-weight="700" fill="#334155">AWS Compute</text>
+<rect x="780" y="125" width="280" height="390" rx="14" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="794" y="147" font-size="13" font-weight="700" fill="#334155">AWS Storage &amp; Database</text>
+<rect x="195" y="540" width="865" height="185" rx="14" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="209" y="562" font-size="13" font-weight="700" fill="#334155">Serverless, monitoreo y respaldo</text>
+<rect x="22" y="262" width="130" height="110" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="87" y="300" text-anchor="middle" font-size="30">🧑‍💻</text>
+<text x="87" y="330" text-anchor="middle" font-size="13" font-weight="700">Navegador</text>
+<text x="87" y="347" text-anchor="middle" font-size="11" fill="#475569">recepción / vet / admin</text>
+<rect x="212" y="160" width="236" height="140" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<rect x="212" y="160" width="236" height="30" rx="10" fill="#ea580c"/><rect x="212" y="178" width="236" height="12" fill="#ea580c"/>
+<text x="224" y="181" font-size="14" font-weight="700" fill="#fff">EC2 · Frontend</text>
+<text x="224" y="210" font-size="12" fill="#1e293b">Nginx (puerto 80)</text>
+<text x="224" y="227" font-size="12" fill="#1e293b">React 19 + Tailwind (dist/)</text>
+<text x="224" y="244" font-size="12" fill="#1e293b">JWT en memoria + refresh</text>
+<text x="224" y="261" font-size="12" fill="#1e293b">CSP y encabezados seguros</text>
+<rect x="329.0" y="278" width="113.0" height="17" rx="8" fill="#fff" stroke="#b91c1c" stroke-dasharray="3 2"/>
+<text x="385.5" y="290" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">sg-frontend :80</text>
+<rect x="212" y="345" width="236" height="150" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="212" y="345" width="236" height="30" rx="10" fill="#7c3aed"/><rect x="212" y="363" width="236" height="12" fill="#7c3aed"/>
+<text x="224" y="366" font-size="14" font-weight="700" fill="#fff">API Gateway (REST API)</text>
+<text x="224" y="395" font-size="12" fill="#1e293b">Recurso /{proxy+} · ANY</text>
+<text x="224" y="412" font-size="12" fill="#1e293b">HTTP proxy → EC2 backend</text>
+<text x="224" y="429" font-size="12" fill="#1e293b">Stage prod · throttling</text>
+<text x="224" y="446" font-size="12" fill="#1e293b">Agrega X-Origin-Verify</text>
+<rect x="262" y="314" width="186" height="22" rx="11" fill="#7c3aed"/><text x="355" y="329" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RATE LIMIT 2 rps · ráfaga 5</text>
+<rect x="502" y="300" width="242" height="195" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="502" y="300" width="242" height="30" rx="10" fill="#2563eb"/><rect x="502" y="318" width="242" height="12" fill="#2563eb"/>
+<text x="514" y="321" font-size="14" font-weight="700" fill="#fff">EC2 · Backend</text>
+<text x="514" y="350" font-size="12" fill="#1e293b">Nginx → Gunicorn → Django 5.2</text>
+<text x="514" y="367" font-size="12" fill="#1e293b">Django REST Framework</text>
+<text x="514" y="384" font-size="12" fill="#1e293b">JWT (Simple JWT) + roles</text>
+<text x="514" y="401" font-size="12" fill="#1e293b">Argon2id para contraseñas</text>
+<text x="514" y="418" font-size="12" fill="#1e293b">Rol IAM: LabInstanceProfile</text>
+<text x="514" y="435" font-size="12" fill="#1e293b">Agente CloudWatch (logs)</text>
+<rect x="631.6" y="473" width="106.39999999999999" height="17" rx="8" fill="#fff" stroke="#b91c1c" stroke-dasharray="3 2"/>
+<text x="684.8" y="485" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">sg-backend :80</text>
+<rect x="502" y="160" width="242" height="110" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+<rect x="502" y="160" width="242" height="30" rx="10" fill="#0f766e"/><rect x="502" y="178" width="242" height="12" fill="#0f766e"/>
+<text x="514" y="181" font-size="14" font-weight="700" fill="#fff">Django REST Framework</text>
+<text x="514" y="210" font-size="12" fill="#1e293b">CRUD 6 entidades + validaciones</text>
+<text x="514" y="227" font-size="12" fill="#1e293b">Swagger /api/docs/</text>
+<text x="514" y="244" font-size="12" fill="#1e293b">429 propio: login 10/min</text>
+<rect x="797" y="160" width="246" height="140" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<rect x="797" y="160" width="246" height="30" rx="10" fill="#16a34a"/><rect x="797" y="178" width="246" height="12" fill="#16a34a"/>
+<text x="809" y="181" font-size="14" font-weight="700" fill="#fff">Amazon S3 (privado)</text>
+<text x="809" y="210" font-size="12" fill="#1e293b">Block Public Access: ON</text>
+<text x="809" y="227" font-size="12" fill="#1e293b">SSE-S3 (AES-256) + versionado</text>
+<text x="809" y="244" font-size="12" fill="#1e293b">publico/: logo, PDF, estilos</text>
+<text x="809" y="261" font-size="12" fill="#1e293b">media/fichas/: adjuntos</text>
+<text x="809" y="278" font-size="12" fill="#1e293b">Descarga: URL prefirmada 15 min</text>
+<rect x="797" y="345" width="246" height="150" rx="10" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="797" y="345" width="246" height="30" rx="10" fill="#1d4ed8"/><rect x="797" y="363" width="246" height="12" fill="#1d4ed8"/>
+<text x="809" y="366" font-size="14" font-weight="700" fill="#fff">Amazon RDS PostgreSQL</text>
+<text x="809" y="395" font-size="12" fill="#1e293b">Sin acceso público</text>
+<text x="809" y="412" font-size="12" fill="#1e293b">Cifrado en reposo (KMS aws/rds)</text>
+<text x="809" y="429" font-size="12" fill="#1e293b">TLS obligatorio (force_ssl=1)</text>
+<text x="809" y="446" font-size="12" fill="#1e293b">Backups automáticos 7 días</text>
+<text x="809" y="463" font-size="12" fill="#1e293b">Usuario app mínimo privilegio</text>
+<rect x="943.8" y="473" width="93.19999999999999" height="17" rx="8" fill="#fff" stroke="#b91c1c" stroke-dasharray="3 2"/>
+<text x="990.4" y="485" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">sg-rds :5432</text>
+<rect x="212" y="572" width="200" height="120" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+<rect x="212" y="572" width="200" height="30" rx="10" fill="#db2777"/><rect x="212" y="590" width="200" height="12" fill="#db2777"/>
+<text x="224" y="593" font-size="14" font-weight="700" fill="#fff">EventBridge Scheduler</text>
+<text x="224" y="622" font-size="12" fill="#1e293b">rate(7 hours)</text>
+<text x="224" y="639" font-size="12" fill="#1e293b">dispara la Lambda</text>
+<rect x="440" y="572" width="200" height="120" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<rect x="440" y="572" width="200" height="30" rx="10" fill="#ea580c"/><rect x="440" y="590" width="200" height="12" fill="#ea580c"/>
+<text x="452" y="593" font-size="14" font-weight="700" fill="#fff">Función Lambda</text>
+<text x="452" y="622" font-size="12" fill="#1e293b">Python 3.12 · LabRole</text>
+<text x="452" y="639" font-size="12" fill="#1e293b">Snapshot RDS cada 7 h</text>
+<text x="452" y="656" font-size="12" fill="#1e293b">Borra antiguos (retiene 8)</text>
+<rect x="668" y="572" width="170" height="120" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+<rect x="668" y="572" width="170" height="30" rx="10" fill="#be123c"/><rect x="668" y="590" width="170" height="12" fill="#be123c"/>
+<text x="680" y="593" font-size="14" font-weight="700" fill="#fff">Amazon SNS</text>
+<text x="680" y="622" font-size="12" fill="#1e293b">Tópico petcare-alertas</text>
+<text x="680" y="639" font-size="12" fill="#1e293b">Correo al administrador</text>
+<rect x="866" y="572" width="180" height="120" rx="10" fill="#fdf4ff" stroke="#c026d3" stroke-width="2"/>
+<rect x="866" y="572" width="180" height="30" rx="10" fill="#c026d3"/><rect x="866" y="590" width="180" height="12" fill="#c026d3"/>
+<text x="878" y="593" font-size="14" font-weight="700" fill="#fff">Amazon CloudWatch</text>
+<text x="878" y="622" font-size="12" fill="#1e293b">Métricas CPU, red, memoria</text>
+<text x="878" y="639" font-size="12" fill="#1e293b">Logs app y Nginx</text>
+<text x="878" y="656" font-size="12" fill="#1e293b">Alarma CPU &gt; 70 %</text>
+<path d="M152,292 L212,240" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="178" y="250" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">1. HTML/JS</text>
+<path d="M130,372 L212,420" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="62" y="400" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">2. JSON +</text>
+<text x="62" y="414" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">Bearer JWT</text>
+<path d="M448,435 L502,435" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="475" y="425" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">HTTP proxy</text>
+<path d="M744,420 L797,420" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="770" y="410" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">5432 · TLS</text>
+<path d="M744,330 L797,262" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="770" y="286" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">boto3 · URL</text>
+<text x="770" y="300" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">prefirmadas</text>
+<path d="M623,300 L623,270" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<path d="M40,372 L40,505 L580,505 L580,497" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#fr)"/>
+<text x="200" y="529" font-size="11" font-weight="700" fill="#b91c1c" paint-order="stroke" stroke="#eef2f7" stroke-width="4">✕ llamada directa a la EC2 sin X-Origin-Verify → 403</text>
+<path d="M412,632 L440,632" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<path d="M640,632 L668,632" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="654" y="622" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">notifica</text>
+<path d="M540,572 L540,545 L920,545 L920,495" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="730" y="540" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">snapshot manual cada 7 h</text>
+<path d="M866,650 L838,650" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#f)"/>
+<text x="852" y="668" text-anchor="middle" font-size="11" fill="#334155" font-weight="600" paint-order="stroke" stroke="#f8fafc" stroke-width="4">alarma</text>
+<path d="M956,572 L956,520 L700,520 L700,495" fill="none" stroke="#c026d3" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="760" y="515" font-size="11" font-weight="600" fill="#a21caf" paint-order="stroke" stroke="#eef2f7" stroke-width="4">métricas y logs</text>
+<text x="420" y="712" font-size="11" fill="#475569">RDS además permite restauración a un punto en el tiempo (PITR) y restaurar snapshots manuales.</text>
+<rect x="1105" y="125" width="275" height="390" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1120" y="148" font-size="13" font-weight="700" fill="#854d0e">Análisis de seguridad</text>
+<text x="1120" y="164" font-size="11" fill="#854d0e">(externo al flujo de solicitudes)</text>
+<rect x="1122" y="180" width="240" height="120" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+<rect x="1122" y="180" width="240" height="30" rx="10" fill="#0369a1"/><rect x="1122" y="198" width="240" height="12" fill="#0369a1"/>
+<text x="1134" y="201" font-size="14" font-weight="700" fill="#fff">SonarQube · SAST</text>
+<text x="1134" y="230" font-size="12" fill="#1e293b">Analiza el código fuente</text>
+<text x="1134" y="247" font-size="12" fill="#1e293b">backend/ y frontend/src</text>
+<text x="1134" y="264" font-size="12" fill="#1e293b">Hallazgos: secretos fijos,</text>
+<text x="1134" y="281" font-size="12" fill="#1e293b">bugs, code smells</text>
+<rect x="1122" y="330" width="240" height="130" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<rect x="1122" y="330" width="240" height="30" rx="10" fill="#15803d"/><rect x="1122" y="348" width="240" height="12" fill="#15803d"/>
+<text x="1134" y="351" font-size="14" font-weight="700" fill="#fff">OWASP ZAP · DAST</text>
+<text x="1134" y="380" font-size="12" fill="#1e293b">Baseline (escaneo pasivo)</text>
+<text x="1134" y="397" font-size="12" fill="#1e293b">contra la app desplegada</text>
+<text x="1134" y="414" font-size="12" fill="#1e293b">Hallazgos: encabezados,</text>
+<text x="1134" y="431" font-size="12" fill="#1e293b">cookies, CSP, CORS</text>
+<text x="1095" y="485" font-size="11" fill="#854d0e">ZAP escanea frontend y API Gateway</text>
+<text x="1095" y="500" font-size="11" fill="#854d0e">SonarQube escanea el repositorio</text>
+<rect x="1105" y="535" width="275" height="210" rx="14" fill="#fff" stroke="#cbd5e1"/>
+<text x="1120" y="560" font-size="13" font-weight="700" fill="#334155">Controles de seguridad</text>
+<text x="1122" y="584" font-size="11.5" fill="#1e293b">• JWT: autenticación (401)</text>
+<text x="1122" y="603" font-size="11.5" fill="#1e293b">• Permisos por rol: autorización (403)</text>
+<text x="1122" y="622" font-size="11.5" fill="#1e293b">• API Gateway: throttling (429)</text>
+<text x="1122" y="641" font-size="11.5" fill="#1e293b">• Shield Standard: DDoS capa 3/4</text>
+<text x="1122" y="660" font-size="11.5" fill="#1e293b">• Security Groups: red mínima</text>
+<text x="1122" y="679" font-size="11.5" fill="#1e293b">• Cifrado: RDS (KMS), S3 (SSE-S3)</text>
+<text x="1122" y="698" font-size="11.5" fill="#1e293b">• TLS: navegador→API GW, Django→RDS</text>
+<text x="1122" y="717" font-size="11.5" fill="#1e293b">• Secretos: env 640 + rol IAM</text>
+<text x="1122" y="736" font-size="11.5" fill="#1e293b">• Argon2id + salt por contraseña</text>
+<text x="22" y="785" font-size="11" fill="#64748b">Línea punteada roja: grupo de seguridad (puerto permitido). Las IP públicas cambian al reiniciar el Learner Lab.</text>
+</svg>
