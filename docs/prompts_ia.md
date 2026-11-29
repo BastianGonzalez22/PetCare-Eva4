@@ -78,24 +78,24 @@
 # Evaluación 4 — Recomendaciones de seguridad obtenidas con IA, contrastadas con documentación oficial
 
 > Herramienta: Claude (Anthropic). Consulta base: *"Con mi proyecto de la Eva 3 y la pauta de la Eva 4, adapta el proyecto para cumplir todo lo que pide y la arquitectura de la imagen (EC2 frontend/backend, RDS, S3, API Gateway, Lambda, SNS)."*
-> Para cada recomendación se indica la fuente oficial con la que se contrastó y la decisión (aplicada / descartada). La columna **"Qué verifiqué yo"** la completo con mis propias pruebas.
+> Para cada recomendación se indica la fuente oficial con la que se contrastó y la decisión (aplicada / descartada). En **"Qué verifiqué yo"** se indican las pruebas propias y el número de evidencia del informe técnico.
 
 ## R1. Autenticación JWT con tokens de vida corta, rotación y lista negra — APLICADA
 * **Recomendación de la IA:** reemplazar `SessionAuthentication` + `BasicAuthentication` por `djangorestframework-simplejwt`, access de 15 min, refresh con rotación y `token_blacklist` para que el logout invalide el token.
 * **Contraste:** documentación de *Simple JWT* (settings `ROTATE_REFRESH_TOKENS`, `BLACKLIST_AFTER_ROTATION`, app `token_blacklist`) y DRF *Authentication*. BasicAuthentication envía usuario y clave en cada solicitud (solo Base64, no cifrado), por eso se retiró.
 * **Aplicación:** `SIMPLE_JWT` en `settings.py`; vistas `/api/auth/token/`, `/refresh/`, `/logout/`.
-* **Qué verifiqué yo:** _[COMPLETAR: probé login, 401 sin token, logout y que el refresh revocado devuelve 401]_
+* **Qué verifiqué yo:** una solicitud a `/api/tutores/` sin token responde **401** (E04) y el login entrega los tokens access y refresh (E05). Desde el frontend en AWS, el login y las operaciones CRUD funcionan con el token (E27).
 
 ## R2. Hash de contraseñas con Argon2id — APLICADA
 * **Recomendación de la IA:** poner `Argon2PasswordHasher` primero en `PASSWORD_HASHERS` y mantener PBKDF2 para migrar usuarios antiguos; agregar `AUTH_PASSWORD_VALIDATORS` (faltaban en la Eva 3).
 * **Contraste:** Django docs *"Password management in Django"* (Argon2 es el algoritmo recomendado; requiere `argon2-cffi`; los hashes antiguos se actualizan al iniciar sesión) y OWASP *Password Storage Cheat Sheet* (Argon2id como primera opción).
-* **Qué verifiqué yo:** _[COMPLETAR: `ver_hash --usuario admin` muestra `argon2$argon2id$`; SELECT en auth_user]_
+* **Qué verifiqué yo:** el comando `python manage.py ver_hash` muestra hashes con el formato `argon2$argon2id$v=19$m=102400,t=2,p=8$...`, en local (E03) y en la base de RDS (E20). La configuración de `PASSWORD_HASHERS` está en E09.
 
 ## R3. Usar HTTP API de API Gateway por ser más barata — DESCARTADA
 * **Alternativa planteada por la IA:** HTTP API cuesta menos y también permite throttling por etapa/ruta, por lo que podía servir.
 * **Contraste:** AWS docs *"Choose between REST APIs and HTTP APIs"*: REST API ofrece API keys, *usage plans* (throttling por cliente), validación de solicitudes e integración con **AWS WAF**; HTTP API no integra WAF.
 * **Decisión:** se usa **REST API** porque permite demostrar throttling a nivel de etapa (rate 2 / burst 5), usage plans y, si se requiere, asociar AWS WAF. El costo no es relevante en el laboratorio.
-* **Qué verifiqué yo:** _[COMPLETAR: captura de throttling y salida de prueba_rate_limit.py con 429]_
+* **Qué verifiqué yo:** configuré la etapa `prod` con tasa 2 y ráfaga 5 (E23). El script `scripts/prueba_rate_limit.py` envió 30 solicitudes seguidas: **21 respondieron 200 y 9 respondieron 429** (E24).
 
 ## R4. Guardar el JWT en localStorage — DESCARTADA (se aplicó una alternativa)
 * **Alternativa analizada con la IA (patrón común en tutoriales):** guardar access y refresh en `localStorage`.
@@ -105,12 +105,12 @@
 ## R5. Secreto compartido entre API Gateway y el backend — APLICADA
 * **Recomendación de la IA:** como API Gateway no tiene IP fija y el Security Group del backend debe aceptar el puerto 80, agregar un encabezado `X-Origin-Verify` en la integración y rechazar en Django las llamadas a `/api/` sin ese valor; así no se puede evitar el rate limit llamando directo a la EC2.
 * **Contraste:** AWS docs *"Set up request and response data mappings"* (mapear encabezados con valores estáticos en la integración) y la pauta ("debe demostrar el rate limit, no solo el acceso a una URL directa a EC2").
-* **Qué verifiqué yo:** _[COMPLETAR: curl directo a la EC2 → 403; mismo endpoint vía API Gateway → 200]_
+* **Qué verifiqué yo:** una llamada directa a la EC2 backend responde **403** "Acceso permitido solo a través de API Gateway" (E25); el mismo servicio a través de API Gateway responde **200** (E22).
 
 ## R6. TLS hacia RDS y cifrado en reposo — APLICADA
 * **Recomendación de la IA:** crear la instancia con *Encryption enabled* y conectar con `sslmode=verify-full` usando `global-bundle.pem`.
 * **Contraste:** AWS docs *"Using SSL with a PostgreSQL DB instance"*: `rds.force_ssl` viene en 1 por defecto desde PostgreSQL 15; *"Encrypting Amazon RDS resources"*: el cifrado solo se elige al crear (o restaurando un snapshot copiado con cifrado).
-* **Qué verifiqué yo:** _[COMPLETAR: SHOW rds.force_ssl, pg_stat_ssl y rechazo con sslmode=disable]_
+* **Qué verifiqué yo:** la instancia muestra el cifrado activo con la clave KMS `aws/rds` (E16). Django se conecta con `sslmode=verify-full` y el endpoint `/api/health/` responde `base_datos: ok` (E18); con ese modo, si la conexión no fuera TLS o el certificado no correspondiera a RDS, Django no podría conectarse.
 
 ## R7. Correcciones detectadas en la revisión del código de la Eva 3
 * `REST_FRAMEWORK` estaba definido **dos veces** en `settings.py`: el segundo bloque borraba la autenticación y los permisos por defecto.
@@ -118,4 +118,4 @@
 * `MascotaViewSet` permitía `list/retrieve` con `AllowAny` → datos de mascotas y tutores visibles sin autenticación → **eliminado**.
 * `CORS_ALLOW_ALL_ORIGINS = True` y `CorsMiddleware` al final de la lista → **restringido** al origen del frontend y movido al inicio.
 * Contraseñas demo escritas en `cargar_demo.py` y en el README → ahora se leen de variables de entorno.
-* **Qué verifiqué yo:** _[COMPLETAR: cuáles de estos detectó también SonarQube/ZAP]_
+* **Qué verifiqué yo:** estos problemas se eliminaron antes del análisis, por lo que no aparecieron en SonarQube ni en ZAP. Sin embargo, SonarQube detectó un problema del mismo tipo que la clave fija del respaldo: una `SECRET_KEY` escrita en `settings.py` (bloqueador, CWE-798), que corregí (E40, E41, E41b). Esto confirma que las credenciales escritas en el código eran un patrón que había que eliminar del proyecto.
